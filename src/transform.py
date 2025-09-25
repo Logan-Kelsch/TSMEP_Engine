@@ -3,7 +3,69 @@ import transform_jit as t_jit
 
 import numpy as np
 
+def F_IDS():
+	'''
+	FUNCTION IDS
+	------------
+	0.	TERMINAL INSTANTIATION - x
+	1.	MAX	-	x, d
+	2.	MIN	-	x, d
+	3.	AVG	-	x, d
+	4.	NEG	-	x
+	5.	DIF	-	x, a
+	6.	ADD	-	x, a
+	7.	SQR	-	x
+	8.	SIN	-	x
+	9.	COS	-	x
+	10.	ASN	-	x
+	11.	ACS	-	x
+	12. RNG	-	x, d, dd
+	13. HKP	-	x, k
+	14.	EMA	-	x, d
+	15.	DOE	-	x, d, dd
+	16.	MDN	-	x, d
+	17.	ZSC	-	x, d
+	18.	STD	-	x, d
+	19.	SSN	-	x
+	20.	AGR	-	x, a, d
+	21.	COR	-	x, a, d
 
+	PARAMETER ORDER
+	---------------
+	[(F), x, a, d, dd, k]
+	'''
+	return
+
+def F_WITH(
+	param	:	str	=	'x'
+):
+	f_p = {
+		0:['x'],#ID 0
+		1:['x', 'd'],#ID 1
+		2:['x', 'd'],#ID 2
+		3:['x', 'd'],#ID 3
+		4:['x'],#ID 4
+		5:['x', 'a'],#ID 5
+		6:['x', 'a'],#ID 6
+		7:['x'],#ID 7
+		8:['x'],#ID 8
+		9:['x'],#ID 9
+		10:['x'],#ID 10
+		11:['x'],#ID 11
+		12:['x', 'd', 'dd'],#ID 12
+		13:['x', 'k'],#ID 13
+		14:['x', 'd'],#ID 14
+		15:['x', 'd', 'dd'],#ID 15
+		16:['x', 'd'],#ID 16
+		17:['x', 'd'],#ID 17
+		18:['x', 'd'],#ID 18
+		19:['x'],#ID 19
+		20:['x', 'a', 'd'],#ID 20
+		21:['x', 'a', 'd'],#ID 21
+	}
+	return [k for k, v in f_p.items() if param in v]
+
+#ID 1
 def t_MAX(
 	x: np.ndarray,
 	window,
@@ -96,7 +158,7 @@ def t_MAX(
 	t_jit._MAX_out(x, windows, mc_scalar, mc_vec if mc_scalar < 0 else np.empty(1, np.int64), out)
 	return out
 
-
+#ID 2
 def t_MIN(
 	x: np.ndarray,
 	window,
@@ -160,7 +222,7 @@ def t_MIN(
 	t_jit._MIN_out(x, windows, mc_scalar, mc_vec if mc_scalar < 0 else np.empty(1, np.int64), out)
 	return out
 
-
+#ID 3
 def t_AVG(
 	x: np.ndarray,
 	window,
@@ -226,6 +288,7 @@ def t_AVG(
 	t_jit._AVG_out(x, windows, mc_scalar, mc_vec if mc_scalar < 0 else np.empty(1, np.int64), out)
 	return out
 
+#ID 4
 def t_NEG(
 	x	:	np.ndarray, 
 	out	=	None
@@ -233,6 +296,7 @@ def t_NEG(
 	np.negative(x, out=(x if out is None else out))
 	return x if out is None else out
 
+#ID 5
 def t_DIF(
 	x	:	np.ndarray,
 	a	:	np.ndarray,
@@ -243,6 +307,7 @@ def t_DIF(
 	np.subtract(x, a, out=(x if out is None else out))
 	return x if out is None else out
 
+#ID 6
 def t_ADD(
 	x	:	np.ndarray,
 	a	:	np.ndarray,
@@ -253,6 +318,7 @@ def t_ADD(
 	np.add(x, a, out=(x if out is None else out))
 	return x if out is None else out
 
+#ID 7
 def t_SQR(
 	x	:	np.ndarray,
 	out	=	None
@@ -260,6 +326,7 @@ def t_SQR(
 	np.square(x, out=(x if out is None else out))
 	return x if out is None else out
 
+#ID 8
 def t_SIN(x, out=None):
 	dst = x if out is None else out
 	if not np.issubdtype(dst.dtype, np.floating):
@@ -273,6 +340,7 @@ def t_SIN(x, out=None):
 	np.sin(dst, out=dst)               # dst = sin(dst)
 	return dst
 
+#ID 9
 def t_COS(x, out=None):
 	dst = x if out is None else out
 	if not np.issubdtype(dst.dtype, np.floating):
@@ -286,6 +354,7 @@ def t_COS(x, out=None):
 	np.cos(dst, out=dst)               # dst = cos(dst)
 	return dst
 
+#ID 10
 def t_ASN(x, out=None):
 	dst = x if out is None else out
 	if not np.issubdtype(dst.dtype, np.floating):
@@ -298,6 +367,7 @@ def t_ASN(x, out=None):
 	np.arcsin(dst, out=dst)            # dst = asin(dst)
 	return dst
 
+#ID 11
 def t_ACS(x, out=None):
 	dst = x if out is None else out
 	if not np.issubdtype(dst.dtype, np.floating):
@@ -310,18 +380,7 @@ def t_ACS(x, out=None):
 	np.arccos(dst, out=dst)            # dst = acos(dst)
 	return dst
 
-def t_ATN(x, out=None):
-	dst = x if out is None else out
-	if not np.issubdtype(dst.dtype, np.floating):
-		if out is None: 
-			x = x.astype(np.float32, copy=True)
-			dst = x
-		else: 
-			raise TypeError("out must be a floating dtype")
-	np.arctan(x if dst is not x else dst, out=dst)  # in-place safe
-	return dst
-
-
+#ID 12
 def t_RNG(
 	x	:	np.ndarray,
 	delta_max,
@@ -358,6 +417,7 @@ def t_RNG(
 
 	return dst
 
+#ID 13
 def t_HKP(
 	x:	np.ndarray,
 	kappa,
@@ -381,9 +441,9 @@ def t_HKP(
 	if np.isscalar(kappa):
 		if kappa <= 0:
 			raise ValueError("kappa must be > 0")
-		kvec = np.full(n, float(kappa), dtype=np.float64)
+		kvec = np.full(n, float(kappa), dtype=np.float32)
 	else:
-		kvec = np.asarray(kappa, dtype=np.float64)
+		kvec = np.asarray(kappa, dtype=np.float32)
 		if kvec.shape != (n,):
 			raise ValueError("kappa must be scalar or shape (n,)")
 		if np.any(kvec <= 0):
@@ -416,4 +476,200 @@ def t_HKP(
 
 	t_jit._HKP_out(x if x.flags.c_contiguous else np.ascontiguousarray(x), decays, out)
 	return out
+
+#ID 14
+def t_EMA(x, delta, out=None, in_place=True):
+	if x.ndim != 2: raise ValueError("x must be (m,n)")
+	m, n = x.shape
+	# normalize delta -> (n,)
+	if np.isscalar(delta): 
+		d = np.full(n, int(delta), np.int64)
+	else:
+		d = np.asarray(delta, np.int64)
+		if d.shape != (n,): 
+			raise ValueError("delta must be scalar or (n,)")
+	if np.any(d < 1): 
+		raise ValueError("delta must be >= 1")
+	# alpha per column
+	a = (2.0 / (d.astype(np.float32) + 1.0)).astype(np.float32)
+	if not x.flags.c_contiguous: 
+		x = np.ascontiguousarray(x)
+	fdt = np.float32
+	if in_place:
+		if not np.issubdtype(x.dtype, np.floating): 
+			x = x.astype(fdt, copy=True)
+		t_jit._EMA_inp(x, a)
+		return x
+	if out is None: 
+		out = np.empty_like(x, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+	elif out.shape != x.shape: 
+		raise ValueError("out wrong shape")
+	t_jit._EMA_out(x, a, out)
+	return out
+
+#ID 15
+def t_DOE(x, delta1, delta2, out=None, in_place=True):
+	if x.ndim != 2: 
+		raise ValueError("x must be (m,n)")
+	m, n = x.shape
+	def _norm(v):
+		if np.isscalar(v): 
+			vv = np.full(n, int(v), np.int64)
+		else:
+			vv = np.asarray(v, np.int64)
+			if vv.shape != (n,): 
+				raise ValueError("delta must be scalar or (n,)")
+		if np.any(vv < 1): 
+			raise ValueError("delta must be >= 1")
+		return (2.0 / (vv.astype(np.float32) + 1.0)).astype(np.float32)
+	af = _norm(delta1)
+	aslow = _norm(delta2)
+	if not x.flags.c_contiguous: 
+		x = np.ascontiguousarray(x)
+	fdt = np.float32
+	if in_place:
+		if not np.issubdtype(x.dtype, np.floating): 
+			x = x.astype(fdt, copy=True)
+		t_jit._DOE_inp(x, af, aslow)
+		return x
+	if out is None: 
+		out = np.empty_like(x, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+	elif out.shape != x.shape: 
+		raise ValueError("out wrong shape")
+	t_jit._DOE_out(x, af, aslow, out)
+	return out
+
+#ID 16
+def t_MDN(x, window, min_count=1, out=None, in_place=False):
+	# NOTE: median cannot be updated from overwritten values; in_place defaults False.
+	if x.ndim != 2: 
+		raise ValueError("x must be (m,n)")
+	m, n = x.shape
+	# windows & min_count -> (n,)
+	if np.isscalar(window): 
+		wins = np.full(n, int(window), np.int64)
+	else:
+		wins = np.asarray(window, np.int64)
+		if wins.shape != (n,): 
+			raise ValueError("window must be scalar or (n,)")
+	if np.any(wins < 1): 
+		raise ValueError("window >= 1")
+	if np.isscalar(min_count): 
+		mc = np.full(n, int(min_count), np.int64)
+	else:
+		mc = np.asarray(min_count, np.int64)
+		if mc.shape != (n,): 
+			raise ValueError("min_count must be scalar or (n,)")
+	fdt = np.float32
+	if out is None: 
+		out = np.empty(x.shape, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+	elif out.shape != x.shape: 
+		raise ValueError("out wrong shape")
+	if not np.issubdtype(out.dtype, np.floating): 
+		raise TypeError("out must be float for NaNs")
+	t_jit._MDN_core(x if x.flags.c_contiguous else np.ascontiguousarray(x), wins, mc, out)
+	if in_place: 
+		return out  # caller can assign back if desired
+	return out
+
+#ID 17
+def t_ZSC(x, window, min_count=2, out=None, in_place=True):
+	if x.ndim != 2: 
+		raise ValueError("x must be (m,n)")
+	m, n = x.shape
+	wins = t_jit._norm_vec(window, n)
+	mc = t_jit._norm_vec(min_count, n)
+	fdt = np.float32
+	if in_place:
+		if not np.issubdtype(x.dtype, np.floating): 
+			x = x.astype(fdt, copy=True)
+		t_jit._ZSC_inp(x, wins, mc)
+		return x
+	if out is None: 
+		out = np.empty(x.shape, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+	elif out.shape != x.shape: 
+		raise ValueError("out wrong shape")
+	if not np.issubdtype(out.dtype, np.floating): 
+		raise TypeError("out must be float")
+	t_jit._ZSC_out(x, wins, mc, out)
+	return out
+
+#ID 18
+def t_STD(x, window, min_count=1, out=None, in_place=True):
+	if x.ndim != 2: 
+		raise ValueError("x must be (m,n)")
+	m, n = x.shape
+	wins = t_jit._norm_vec(window, n)
+	mc = t_jit._norm_vec(min_count, n)
+	fdt = np.float32
+	if in_place:
+		if not np.issubdtype(x.dtype, np.floating): 
+			x = x.astype(fdt, copy=True)
+		t_jit._STD_inp(x, wins, mc)
+		return x
+	if out is None: 
+		out = np.empty(x.shape, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+	elif out.shape != x.shape: 
+		raise ValueError("out wrong shape")
+	if not np.issubdtype(out.dtype, np.floating): 
+		raise TypeError("out must be float")
+	t_jit._STD_out(x, wins, mc, out)
+	return out
+
+#ID 19
+def t_SSN(x, out=None):
+	dst = x if out is None else out
+	# ensure float (avoid integer division)
+	if not np.issubdtype((dst.dtype if out is not None else x.dtype), np.floating):
+		if out is None: 
+			x = x.astype(np.float32, copy=True)
+			dst = x
+		else: 
+			raise TypeError("out must be float dtype for softsign")
+	np.abs(x if dst is not x else dst, out=dst)           # dst = |x|
+	np.add(dst, 1.0, out=dst)                             # dst = 1 + |x|
+	np.divide(x if dst is not x else dst, dst, out=dst)   # dst = x / (1+|x|)
+	np.multiply(dst, 2.0, out=dst)                        # dst = 2 * softsign
+	return dst
+
+#ID 20
+def t_AGR(x, a, window, min_count=1, out=None, in_place=True, prefer_float32=True):
+    if x.shape != a.shape or x.ndim != 2:
+        raise ValueError("x and a must be same shape (m,n)")
+    m, n = x.shape
+    wins = t_jit._norm_vec(window, n); mc = t_jit._norm_vec(min_count, n)
+    fdt = np.float32 if prefer_float32 else np.float64
+    if in_place:
+        if not np.issubdtape(x.dtype, np.floating): x = x.astype(fdt, copy=True)
+        t_jit._AGR_inp(x if x.flags.c_contiguous else np.ascontiguousarray(x),
+                 a if a.flags.c_contiguous else np.ascontiguousarray(a),
+                 wins, mc)
+        return x
+    if out is None:
+        out = np.empta(x.shape, dtape=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+    t_jit._AGR_out(x if x.flags.c_contiguous else np.ascontiguousarray(x),
+             a if a.flags.c_contiguous else np.ascontiguousarray(a),
+             wins, mc, out if out.flags.c_contiguous else np.ascontiguousarray(out))
+    return out
+
+#ID 21
+def t_COR(x, a, window, min_count=2, out=None, in_place=True, prefer_float32=True):
+    if x.shape != a.shape or x.ndim != 2:
+        raise ValueError("x and a must be same shape (m,n)")
+    m, n = x.shape
+    wins = t_jit._norm_vec(window, n); mc = t_jit._norm_vec(min_count, n)
+    fdt = np.float32 if prefer_float32 else np.float64
+    if in_place:
+        if not np.issubdtype(x.dtype, np.floating): x = x.astype(fdt, copy=True)
+        t_jit._COR_inp(x if x.flags.c_contiguous else np.ascontiguousarray(x),
+                  a if a.flags.c_contiguous else np.ascontiguousarray(a),
+                  wins, mc)
+        return x
+    if out is None:
+        out = np.empty(x.shape, dtype=(x.dtype if np.issubdtype(x.dtype, np.floating) else fdt))
+    t_jit._COR_out(x if x.flags.c_contiguous else np.ascontiguousarray(x),
+              a if a.flags.c_contiguous else np.ascontiguousarray(a),
+              wins, mc,
+              out if out.flags.c_contiguous else np.ascontiguousarray(out))
+    return out
 
